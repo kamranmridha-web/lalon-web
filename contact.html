@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>লালন শাহ - যোগাযোগ ও ভিজিটর বুক</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo"><a href="index.html">লালন শাহ</a></div>
+        <div class="nav-links">
+            <a href="index.html">হোম</a>
+            <a href="biography.html">জীবনী</a>
+            <a href="philosophy.html">দর্শন</a>
+            <a href="songs.html">গান</a>
+            <a href="quotes.html">উক্তি</a>
+            <a href="events.html">ইভেন্ট</a>
+            <a href="gallery.html">গ্যালারি</a>
+            <a href="contact.html">যোগাযোগ</a>
+        </div>
+    </nav>
+
+    <section>
+        <h2>যোগাযোগ ও ভিজিটর বুক</h2>
+        
+        <div class="contact-container">
+            <div class="contact-form">
+                <h3>আপনার বার্তা লিখুন</h3>
+                <form id="guestbookForm">
+                    <div class="form-group">
+                        <label for="name">নাম:</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">ইমেইল:</label>
+                        <input type="email" id="email" name="email">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="messageType">বার্তার ধরন:</label>
+                        <select id="messageType" name="messageType">
+                            <option value="thought">চিন্তা/ভাবনা</option>
+                            <option value="quote">প্রিয় উক্তি</option>
+                            <option value="question">প্রশ্ন</option>
+                            <option value="appreciation">প্রশংসা</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="message">বার্তা:</label>
+                        <textarea id="message" name="message" rows="5" required></textarea>
+                    </div>
+                    
+                    <button type="submit">বার্তা জমা দিন</button>
+                </form>
+            </div>
+            
+            <div class="guestbook-entries">
+                <h3>দর্শকদের বার্তা</h3>
+                <div id="messagesList">
+                    <!-- বার্তাগুলো এখানে দেখানো হবে -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        &copy; ২০২৫ লালন শাহ - কামরান ও শাজালাল। সর্বস্বত্ব সংরক্ষিত।
+    </footer>
+
+    <script>
+        // পৃষ্ঠা লোড হলে localStorage থেকে বার্তা লোড করুন
+        document.addEventListener('DOMContentLoaded', function() {
+            loadMessages();
+        });
+
+        // ফর্ম জমা দেওয়া হ্যান্ডেল করুন
+        document.getElementById('guestbookForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const messageType = document.getElementById('messageType').value;
+            const message = document.getElementById('message').value;
+            
+            const newMessage = {
+                id: Date.now(),
+                name: name,
+                email: email,
+                type: messageType,
+                message: message,
+                date: new Date().toLocaleDateString('bn-BD', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                })
+            };
+            
+            saveMessage(newMessage);
+            displayMessage(newMessage);
+            
+            // ফর্ম রিসেট করুন
+            document.getElementById('guestbookForm').reset();
+        });
+
+        function saveMessage(message) {
+            let messages = JSON.parse(localStorage.getItem('lalonGuestbook')) || [];
+            messages.unshift(message); // নতুন বার্তা শুরুতে যোগ করুন
+            localStorage.setItem('lalonGuestbook', JSON.stringify(messages));
+        }
+
+        function loadMessages() {
+            const messages = JSON.parse(localStorage.getItem('lalonGuestbook')) || [];
+            const messagesList = document.getElementById('messagesList');
+            
+            messagesList.innerHTML = '';
+            
+            if (messages.length === 0) {
+                messagesList.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">এখনও কোন বার্তা নেই। লালন শাহ সম্পর্কে আপনার চিন্তা শেয়ার করতে প্রথম হন!</p>';
+                return;
+            }
+            
+            messages.forEach(message => {
+                displayMessage(message);
+            });
+        }
+
+        function displayMessage(message) {
+            const messagesList = document.getElementById('messagesList');
+            const messageElement = document.createElement('div');
+            messageElement.className = 'message-card';
+            messageElement.innerHTML = `
+                <h4>${message.name}</h4>
+                <span class="message-type">${message.type}</span>
+                <span class="message-date">${message.date}</span>
+                <p>${message.message}</p>
+            `;
+            
+            // যদি এটি প্রথম বার্তা হয়, "কোন বার্তা নেই" লেখাটি ক্লিয়ার করুন
+            if (messagesList.innerHTML.includes('এখনও কোন বার্তা নেই')) {
+                messagesList.innerHTML = '';
+            }
+            
+            messagesList.appendChild(messageElement);
+        }
+    </script>
+</body>
+</html>
